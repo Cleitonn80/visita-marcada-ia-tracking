@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dashboard de traqueamento</title>
+  <style>
+    :root { --blue:#1457d9; --navy:#0b1f4d; --text:#16233f; --muted:#5b6b8c; --border:#dbe5ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text); background:#f4f7ff; }
+    main { max-width:1080px; margin:0 auto; padding:28px 18px 56px; }
+    header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+    h1 { color:var(--navy); margin:0; font-size:1.5rem; }
+    .muted { color:var(--muted); font-size:.9rem; }
+    .controls { display:flex; gap:8px; align-items:center; }
+    select, button { font:inherit; padding:9px 12px; border-radius:10px; border:1px solid var(--border); background:#fff; }
+    button { background:var(--blue); color:#fff; border-color:var(--blue); font-weight:700; cursor:pointer; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:20px 0; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:16px; }
+    .card .label { color:var(--muted); font-size:.82rem; }
+    .card .value { font-size:1.45rem; font-weight:800; color:var(--navy); margin-top:4px; }
+    section { background:#fff; border:1px solid var(--border); border-radius:16px; padding:18px; margin:14px 0; overflow-x:auto; }
+    h2 { margin:0 0 12px; font-size:1.05rem; color:var(--navy); }
+    table { width:100%; border-collapse:collapse; font-size:.92rem; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #edf1fd; }
+    th { color:var(--muted); font-weight:600; }
+    .error { display:none; background:#fff1f1; border:1px solid #ffc9c9; color:#8c1d1d;
+             border-radius:12px; padding:14px; margin:16px 0; }
+    .empty { color:var(--muted); padding:10px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="project">Dashboard</h1>
+      <div class="muted" id="updated">Carregando…</div>
+    </div>
+    <div class="controls">
+      <select id="days" aria-label="Período">
+        <option value="1">Hoje / 24h</option>
+        <option value="7">7 dias</option>
+        <option value="30" selected>30 dias</option>
+        <option value="90">90 dias</option>
+      </select>
+      <button id="refresh" type="button">Atualizar</button>
+      <button id="logout" type="button" style="background:#fff;color:var(--navy)">Sair</button>
+    </div>
+  </header>
+
+  <div class="error" id="error"></div>
+  <div class="cards" id="cards"></div>
+
+  <section><h2>Funil</h2><div id="funnel"></div></section>
+  <section><h2>Por campanha (UTM)</h2><div id="campaigns"></div></section>
+  <section><h2>Saúde do envio para a Meta</h2><div id="delivery"></div><div id="health" style="margin-top:12px"></div></section>
+  <section><h2>Últimas vendas</h2><div id="sales"></div></section>
+  <section><h2>Últimos leads</h2><div id="leads"></div></section>
+</main>
+<script>
+(function () {
+  var lastData = null;
+  var brl = function (v) { return Number(v || 0).toLocaleString("pt-BR", { style:"currency", currency:"BRL" }); };
+  var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
+
+  function render(d) {
+    lastData = d;
+    document.getElementById("project").textContent = d.project;
+    document.getElementById("updated").textContent =
+      "Período: " + d.periodDays + " dia(s) · atualizado " + new Date(d.generatedAt).toLocaleString("pt-BR");
+    var t = d.totals;
+    var cards = [
+      ["Sessões", t.sessions], ["Leads", t.leads], ["Vendas", t.sales],
+      ["Receita", brl(t.revenue)], ["Ticket médio", brl(t.averageTicket)],
+      ["Vendas casadas com clique", t.matchedSalesPercent + "%"],
+      ["Gasto Meta", brl(t.adSpend)], ["Impressões", t.impressions], ["Cliques", t.clicks], ["CTR", t.ctr == null ? "—" : t.ctr + "%"], ["CPC", t.cpc == null ? "—" : brl(t.cpc)],
+      ["CPA", t.cpa == null ? "—" : brl(t.cpa)],
+      ["ROAS", t.roas == null ? "—" : t.roas + "x"],
+    ];
+    document.getElementById("cards").innerHTML = cards.map(function (c) {
+      return '<div class="card"><div class="label">' + esc(c[0]) + '</div><div class="value">' + esc(c[1]) + "</div></div>";
+    }).join("");
+
+    document.getElementById("funnel").innerHTML =
+      "<table><tr><th>Etapa</th><th>Quantidade</th><th>Conversão da etapa anterior</th></tr>" +
+      d.funnel.map(function (f) {
+        return "<tr><td>" + esc(f.step) + "</td><td>" + esc(f.count) + "</td><td>" +
+          (f.conversionFromPrevious == null ? "—" : esc(f.conversionFromPrevious) + "%") + "</td></tr>";
+      }).join("") + "</table>";
+
+    document.getElementById("campaigns").innerHTML = d.byCampaign.length
+      ? "<table><tr><th>Campanha</th><th>Sessões</th><th>Vendas</th><th>Receita</th><th>Gasto</th></tr>" +
+        d.byCampaign.map(function (c) {
+          return "<tr><td>" + esc(c.campaign) + "</td><td>" + esc(c.sessions) + "</td><td>" + esc(c.sales) +
+            "</td><td>" + esc(brl(c.revenue)) + "</td><td>" + esc(brl(c.spend)) + "</td></tr>";
+        }).join("") + "</table>"
+      : '<div class="empty">Nenhuma sessão no período ainda.</div>';
+
+    document.getElementById("delivery").innerHTML =
+      "<table><tr><th>Enviados</th><th>Falhas (com retry automático)</th><th>Pendentes</th></tr><tr><td>" +
+      esc(d.delivery.sent) + "</td><td>" + esc(d.delivery.failed) + "</td><td>" + esc(d.delivery.pending) +
+      "</td></tr></table>";
+
+    document.getElementById("health").innerHTML =
+      "<table><tr><th>Eventos com _fbp</th><th>Eventos com _fbc</th><th>Pixel bloqueado</th>" +
+      "<th>_fbp recuperado pelo servidor</th><th>Última sincronização de gasto</th></tr><tr><td>" +
+      esc(d.health.eventsWithFbp) + "%</td><td>" + esc(d.health.eventsWithFbc) + "%</td><td>" +
+      esc(d.health.pixelBlockedPercent) + "%</td><td>" + esc(d.health.fbpRecoveredByServer) + "</td><td>" +
+      esc(d.health.lastSpendSync ? d.health.lastSpendSync + " UTC (" + d.health.lastSpendSyncStatus + ")" : "nunca") +
+      "</td></tr></table>";
+
+    document.getElementById("sales").innerHTML = d.recentSales.length
+      ? "<table><tr><th>Pedido</th><th>Valor</th><th>Status</th><th>Clique casado</th><th>Quando (UTC)</th></tr>" +
+        d.recentSales.map(function (s) {
+          return "<tr><td>" + esc(s.orderId) + "</td><td>" + esc(brl(s.value)) + "</td><td>" + esc(s.status) +
+            "</td><td>" + (s.matched ? "sim" : "não") + "</td><td>" + esc(s.createdAt) + "</td></tr>";
+        }).join("") + "</table>"
+      : '<div class="empty">Nenhuma venda registrada ainda. Quando o webhook da Kiwify chegar, aparece aqui.</div>';
+
+    document.getElementById("leads").innerHTML = d.recentLeads.length
+      ? "<table><tr><th>Nome</th><th>Origem</th><th>Quando (UTC)</th></tr>" +
+        d.recentLeads.map(function (l) {
+          return "<tr><td>" + esc(l.name || "—") + "</td><td>" + esc(l.origin || "—") + "</td><td>" +
+            esc(l.createdAt) + "</td></tr>";
+        }).join("") + "</table>"
+      : '<div class="empty">Nenhum lead registrado ainda.</div>';
+  }
+
+  function load() {
+    var days = document.getElementById("days").value;
+    var errorBox = document.getElementById("error");
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 10000);
+    fetch("/api/admin/stats?days=" + encodeURIComponent(days), { signal: controller.signal })
+      .then(function (r) {
+        if (!r.ok) return r.json().then(function (b) { throw new Error(b.error || ("HTTP " + r.status)); });
+        return r.json();
+      })
+      .then(function (d) { errorBox.style.display = "none"; render(d); })
+      .catch(function (e) {
+        errorBox.style.display = "block";
+        errorBox.textContent = "Não consegui atualizar (" + e.message + "). " +
+          (lastData ? "Mostrando os últimos dados carregados. " : "") + "Toque em Atualizar para tentar de novo.";
+        if (!lastData) document.getElementById("updated").textContent = "Sem dados carregados ainda.";
+      })
+      .finally(function () { clearTimeout(timeout); });
+  }
+
+  document.getElementById("refresh").addEventListener("click", load);
+  document.getElementById("logout").addEventListener("click", function () {
+    fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" })
+      .finally(function () { location.href = "/admin"; });
+  });
+  document.getElementById("days").addEventListener("change", load);
+  load();
+})();
+</script>
+</body>
+</html>

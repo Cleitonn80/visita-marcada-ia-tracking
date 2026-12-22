@@ -1,0 +1,49 @@
+{
+  // Edite manualmente no VS Code: troque domínio, Pixel, produto e checkout
+  // pelos dados do seu projeto. Secrets NÃO vão aqui: você coloca na
+  // Cloudflare (Variables and Secrets do Worker) e o código lê de env.*.
+  "name": "meu-projeto-tracking",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "exemplo.com.br", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/webhooks/*", "/admin", "/admin/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "meu-projeto-tracking-db",
+      "database_id": "REPLACE_AFTER_D1_CREATE",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    "crons": ["* * * * *", "17 * * * *"]
+  },
+  "vars": {
+    "PROJECT_SLUG": "meu-projeto",
+    "PROJECT_NAME": "Meu Projeto",
+    "SITE_DOMAIN": "exemplo.com.br",
+    "META_PIXEL_ID": "000000000000000",
+    "PRODUCT_NAME": "Produto Exemplo",
+    "PRODUCT_PRICE": "97",
+    "CURRENCY": "BRL",
+    "CHECKOUT_URL": "https://pay.kiwify.com.br/EXEMPLO",
+    "CHECKOUT_PLATFORM": "kiwify",
+    "MAX_ORDER_VALUE": "500",
+    "META_TEST_EVENT_CODE": "",
+    "META_AD_ACCOUNT_ID": "",
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "CF_ACCESS_AUD": "",
+    "ADMIN_EMAILS": "",
+    "TURNSTILE_SITE_KEY": "",
+    "HOTMART_SEND_BUMP_PURCHASE": "false",
+    "GA4_MEASUREMENT_ID": ""
+  },
+  "observability": { "enabled": true }
+}

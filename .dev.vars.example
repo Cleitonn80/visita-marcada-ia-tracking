@@ -1,0 +1,14 @@
+# SOMENTE para desenvolvimento local: copie para .dev.vars e preencha com
+# valores de teste. Nunca commite o .dev.vars.
+# Em produção, você coloca estes mesmos nomes como secrets na Cloudflare
+# (Workers > seu Worker > Settings > Variables and Secrets) e o Worker lê
+# automaticamente de env.NOME. Nenhum valor real entra no GitHub.
+META_CAPI_ACCESS_TOKEN=
+SESSION_SECRET=
+ADMIN_PASSWORD=
+KIWIFY_WEBHOOK_TOKEN=
+HOTMART_HOTTOK=
+EDUZZ_WEBHOOK_SECRET=
+META_ADS_ACCESS_TOKEN=
+TURNSTILE_SECRET=
+GA4_API_SECRET=

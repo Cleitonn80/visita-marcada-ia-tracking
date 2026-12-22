@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title id="page-title">Produto</title>
+  <style>
+    :root { color-scheme: light; --blue:#1457d9; --navy:#0b1f4d; --text:#16233f; --muted:#5b6b8c; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--text); background:#f4f7ff; }
+    main { max-width:720px; margin:0 auto; padding:48px 20px 64px; }
+    .card { background:#fff; border:1px solid #dbe5ff; border-radius:20px; padding:32px 24px; box-shadow:0 12px 40px rgba(11,31,77,.08); }
+    h1 { color:var(--navy); font-size:2rem; line-height:1.15; margin:0 0 12px; }
+    p { color:var(--muted); line-height:1.6; }
+    .price { font-size:1.6rem; font-weight:800; color:var(--blue); margin:20px 0; }
+    .cta { display:block; text-align:center; background:var(--blue); color:#fff; text-decoration:none;
+           font-weight:700; padding:16px; border-radius:12px; }
+    form { margin-top:28px; display:grid; gap:10px; }
+    input[type="text"], input[type="email"], input[type="tel"] {
+      width:100%; padding:12px; border:1px solid #c9d6f5; border-radius:10px; font:inherit; }
+    button { background:var(--navy); color:#fff; border:0; padding:14px; border-radius:12px; font:inherit; font-weight:700; cursor:pointer; }
+    label.consent { display:flex; gap:8px; align-items:flex-start; font-size:.9rem; color:var(--muted); }
+    #lead-feedback { min-height:1.2em; font-weight:600; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <!-- Página de exemplo do esqueleto. Troque textos/layout pela sua página real,
+           mantendo: config.js, tracker.js e data-checkout nos botões de compra. -->
+      <h1 data-product-name>Produto</h1>
+      <p>Substitua este texto pela oferta do seu projeto. O traqueamento (Pixel + servidor)
+         já está ligado: PageView, ViewContent e InitiateCheckout com deduplicação.</p>
+      <div class="price" data-product-price></div>
+      <a class="cta" data-checkout href="#">Quero comprar</a>
+
+      <form id="lead-form">
+        <strong>Ou deixe seu contato</strong>
+        <input type="text" name="name" placeholder="Seu nome" autocomplete="name" />
+        <input type="email" name="email" placeholder="Seu e-mail" autocomplete="email" />
+        <input type="tel" name="phone" placeholder="Seu WhatsApp (DDD + número)" autocomplete="tel" />
+        <label class="consent">
+          <input type="checkbox" name="consent" required />
+          <span>Autorizo o contato e o uso dos meus dados para esta oferta.</span>
+        </label>
+        <button type="submit">Enviar</button>
+        <div id="lead-feedback" role="status"></div>
+      </form>
+    </section>
+  </main>
+  <script src="/config.js"></script>
+  <script>
+    (function () {
+      var cfg = window.TRACKING_CONFIG || {};
+      document.title = cfg.productName || document.title;
+      document.querySelectorAll("[data-product-name]").forEach(function (el) { el.textContent = cfg.productName || ""; });
+      document.querySelectorAll("[data-product-price]").forEach(function (el) {
+        el.textContent = cfg.productPrice
+          ? cfg.productPrice.toLocaleString("pt-BR", { style: "currency", currency: cfg.currency || "BRL" })
+          : "";
+      });
+      document.querySelectorAll("[data-checkout]").forEach(function (el) { el.href = cfg.checkoutUrl || "#"; });
+    })();
+  </script>
+  <script src="/tracker.js"></script>
+</body>
+</html>

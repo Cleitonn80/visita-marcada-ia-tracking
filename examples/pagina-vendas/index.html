@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modelo de oferta — troque pelos dados do seu produto</title>
+  <!-- Modelo original desta stack. Para usar: copie para public/index.html,
+       substitua os textos entre colchetes e ajuste public/config.js.
+       Não remova /config.js, /tracker.js nem data-checkout dos botões. -->
+  <style>
+    :root { --ink:#10231c; --paper:#f4f1e8; --accent:#0e7a55; --line:#d8d2bf; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Georgia, "Times New Roman", serif; background:var(--paper); color:var(--ink); }
+    header { border-bottom:3px double var(--ink); padding:18px 24px; display:flex; justify-content:space-between; gap:16px; }
+    header strong { letter-spacing:.14em; text-transform:uppercase; font-family:Arial,sans-serif; font-size:.8rem; }
+    main { max-width:980px; margin:0 auto; padding:56px 24px 72px; display:grid; grid-template-columns:1.35fr .85fr; gap:48px; }
+    h1 { font-size:clamp(2.2rem,6vw,4.4rem); line-height:.98; margin:0 0 24px; font-weight:500; }
+    .lead { font-size:1.25rem; line-height:1.55; }
+    .steps { border-top:1px solid var(--line); margin-top:36px; }
+    .steps div { display:grid; grid-template-columns:52px 1fr; padding:18px 0; border-bottom:1px solid var(--line); }
+    .steps b { font-family:Arial,sans-serif; color:var(--accent); }
+    aside { align-self:start; border:1px solid var(--ink); padding:28px; background:#fffdf6; position:sticky; top:24px; }
+    aside h2 { margin-top:0; font-size:1.5rem; }
+    .amount { font-size:2.6rem; margin:12px 0; }
+    .buy { display:block; text-align:center; background:var(--accent); color:white; padding:16px; text-decoration:none;
+           font-family:Arial,sans-serif; font-weight:700; letter-spacing:.04em; }
+    small { display:block; margin-top:14px; line-height:1.5; }
+    @media (max-width:760px) { main { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <header><strong>[Sua marca]</strong><span>[Categoria da oferta]</span></header>
+  <main>
+    <section>
+      <h1>[Resultado concreto] sem [obstáculo que o público quer evitar].</h1>
+      <p class="lead">[Uma ou duas frases explicando para quem é, o que muda na prática e em quanto tempo a pessoa consegue aplicar.]</p>
+      <div class="steps">
+        <div><b>01</b><span><strong>[Primeiro passo]</strong><br>[O que a pessoa faz primeiro.]</span></div>
+        <div><b>02</b><span><strong>[Segundo passo]</strong><br>[Como ela avança sem depender de suporte.]</span></div>
+        <div><b>03</b><span><strong>[Resultado]</strong><br>[O que fica pronto ao final.]</span></div>
+      </div>
+    </section>
+    <aside>
+      <h2 data-product-name>[Nome do produto]</h2>
+      <p>[Resumo curto do que está incluído.]</p>
+      <p class="amount" data-product-price>[Preço]</p>
+      <a class="buy" data-checkout href="#">Continuar para o pagamento</a>
+      <small>[Forma de acesso, prazo de garantia e condição de compra, somente se forem reais.]</small>
+    </aside>
+  </main>
+  <script src="/config.js"></script>
+  <script>
+    (function () {
+      var cfg = window.TRACKING_CONFIG || {};
+      document.querySelectorAll("[data-product-name]").forEach(function (el) {
+        if (cfg.productName) el.textContent = cfg.productName;
+      });
+      document.querySelectorAll("[data-product-price]").forEach(function (el) {
+        el.textContent = Number(cfg.productPrice || 0).toLocaleString("pt-BR", {
+          style: "currency", currency: cfg.currency || "BRL"
+        });
+      });
+      document.querySelectorAll("[data-checkout]").forEach(function (el) { el.href = cfg.checkoutUrl || "#"; });
+    })();
+  </script>
+  <script src="/tracker.js"></script>
+</body>
+</html>

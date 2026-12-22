@@ -1,0 +1,37 @@
+name: Deploy na Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Secrets necessários no GitHub (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN  - token com escopo mínimo (Workers Scripts + D1)
+#   CLOUDFLARE_ACCOUNT_ID
+# Os tokens da Meta/Kiwify NÃO ficam no GitHub: vivem como secrets do Worker.
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npm run typecheck
+      - run: npm test
+      - name: Aplicar migrations do D1
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: d1 migrations apply DB --remote
+      - name: Deploy do Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

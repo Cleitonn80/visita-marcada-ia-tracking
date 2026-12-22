@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Entrar — Dashboard</title>
+  <style>
+    :root { --blue:#1457d9; --navy:#0b1f4d; --text:#16233f; --muted:#5b6b8c; --border:#dbe5ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:20px;
+           font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text); background:#f4f7ff; }
+    .card { width:100%; max-width:380px; background:#fff; border:1px solid var(--border);
+            border-radius:20px; padding:30px 24px; box-shadow:0 12px 40px rgba(11,31,77,.08); }
+    h1 { color:var(--navy); font-size:1.35rem; margin:0 0 6px; }
+    p { color:var(--muted); margin:0 0 20px; line-height:1.5; }
+    label { display:block; font-weight:600; margin-bottom:6px; }
+    input { width:100%; padding:13px; border:1px solid #c9d6f5; border-radius:12px; font:inherit; }
+    button { width:100%; margin-top:14px; background:var(--blue); color:#fff; border:0;
+             padding:14px; border-radius:12px; font:inherit; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:wait; }
+    #feedback { min-height:1.3em; margin-top:12px; font-weight:600; color:#8c1d1d; }
+  </style>
+</head>
+<body>
+  <form class="card" id="login-form">
+    <h1>Dashboard de traqueamento</h1>
+    <p>Digite a senha grande do dashboard que você configurou na Cloudflare.</p>
+    <label for="password">Senha</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required />
+    <button id="submit" type="submit">Entrar</button>
+    <div id="feedback" role="status"></div>
+  </form>
+<script>
+(function () {
+  var form = document.getElementById("login-form");
+  var button = document.getElementById("submit");
+  var feedback = document.getElementById("feedback");
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    button.disabled = true;
+    feedback.textContent = "";
+    fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ password: document.getElementById("password").value }),
+    })
+      .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (res) {
+        if (res.ok) { location.href = "/admin"; return; }
+        feedback.textContent = res.body.error || "Não foi possível entrar.";
+        button.disabled = false;
+      })
+      .catch(function () {
+        feedback.textContent = "Falha de conexão. Tente de novo.";
+        button.disabled = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>
