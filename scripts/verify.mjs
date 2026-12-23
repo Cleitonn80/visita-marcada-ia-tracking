@@ -28,6 +28,7 @@ const secretPatterns = [
 
 for (const file of walk(".")) {
   if (file.endsWith("package-lock.json")) continue;
+  const normalizedFile = file.replaceAll("\\", "/");
   let content;
   try {
     content = readFileSync(file, "utf8");
@@ -37,7 +38,7 @@ for (const file of walk(".")) {
   for (const pattern of secretPatterns) {
     // Fixtures de teste usam valores falsos de propósito; os demais padrões
     // (token real, chave privada) continuam valendo também nos testes.
-    if (file.startsWith("tests/") && pattern.name.startsWith("atribuição")) continue;
+    if (normalizedFile.startsWith("tests/") && pattern.name.startsWith("atribuição")) continue;
     if (pattern.regex.test(content)) problems.push(`${file}: possível ${pattern.name} no código`);
   }
   if (file.startsWith("public/") && /access_token|META_CAPI_ACCESS_TOKEN|KIWIFY_WEBHOOK_TOKEN|HOTMART_HOTTOK|EDUZZ_WEBHOOK_SECRET/.test(content)) {

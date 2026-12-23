@@ -2,12 +2,12 @@
   // Edite manualmente no VS Code: troque domínio, Pixel, produto e checkout
   // pelos dados do seu projeto. Secrets NÃO vão aqui: você coloca na
   // Cloudflare (Variables and Secrets do Worker) e o código lê de env.*.
-  "name": "meu-projeto-tracking",
+  "name": "visita-marcada-ia-tracking",
   "main": "src/index.ts",
   "compatibility_date": "2025-12-01",
   "workers_dev": false,
   "routes": [
-    { "pattern": "exemplo.com.br", "custom_domain": true }
+    { "pattern": "visitamarcadaia.com.br", "custom_domain": true }
   ],
   "assets": {
     "directory": "./public",
@@ -17,8 +17,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "meu-projeto-tracking-db",
-      "database_id": "REPLACE_AFTER_D1_CREATE",
+      "database_name": "visita-marcada-ia-tracking-db",
+      "database_id": "9af02af6-eee0-4824-ae2a-7792d7f775e5",
       "migrations_dir": "migrations"
     }
   ],
@@ -26,14 +26,14 @@
     "crons": ["* * * * *", "17 * * * *"]
   },
   "vars": {
-    "PROJECT_SLUG": "meu-projeto",
-    "PROJECT_NAME": "Meu Projeto",
-    "SITE_DOMAIN": "exemplo.com.br",
-    "META_PIXEL_ID": "000000000000000",
-    "PRODUCT_NAME": "Produto Exemplo",
+    "PROJECT_SLUG": "visita-marcada-ia",
+    "PROJECT_NAME": "Visita Marcada IA",
+    "SITE_DOMAIN": "visitamarcadaia.com.br",
+    "META_PIXEL_ID": "3160159300990404",
+    "PRODUCT_NAME": "Sistema Visita Marcada com IA",
     "PRODUCT_PRICE": "97",
     "CURRENCY": "BRL",
-    "CHECKOUT_URL": "https://pay.kiwify.com.br/EXEMPLO",
+    "CHECKOUT_URL": "https://pay.kiwify.com.br/FTXVytA",
     "CHECKOUT_PLATFORM": "kiwify",
     "MAX_ORDER_VALUE": "500",
     "META_TEST_EVENT_CODE": "",
